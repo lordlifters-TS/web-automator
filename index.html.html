@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Email Automation — AI-Powered Email Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Variables ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0B0F1A;
+  --bg2:       #0F1525;
+  --card:      #141B2D;
+  --card2:     #1A2438;
+  --border:    #1E293B;
+  --border2:   #263148;
+  --text:      #F1F5F9;
+  --muted:     #64748B;
+  --muted2:    #94A3B8;
+  --blue:      #2563EB;
+  --blue-lt:   #3B82F6;
+  --blue-pale: #EFF6FF;
+  --violet:    #7C3AED;
+  --amber:     #D97706;
+  --green:     #059669;
+  --red:       #DC2626;
+  --radius:    18px;
+  --radius-sm: 12px;
+  --shadow:    0 4px 24px rgba(0,0,0,.35);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Layout ────────────────────────────────────────────────────── */
+.app { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+.sidebar {
+  width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  padding: 0 0 24px;
+  transition: transform .3s ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.brand-icon {
+  width: 42px; height: 42px;
+  background: var(--blue);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.brand-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.brand-sub  { font-size: 11px; color: var(--muted); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; flex: 1; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all .2s;
+  border: none; background: none;
+  color: var(--muted2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  text-align: left; width: 100%;
+}
+.nav-item:hover { background: var(--border); color: var(--text); }
+.nav-item.active { background: var(--blue); color: #fff; }
+.nav-icon { font-size: 17px; flex-shrink: 0; }
+.nav-label { flex: 1; }
+
+.sidebar-footer {
+  padding: 16px 20px 0;
+  border-top: 1px solid var(--border);
+}
+.server-status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted);
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #22C55E;
+  box-shadow: 0 0 6px #22C55E88;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* ── Main Content ──────────────────────────────────────────────── */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top Bar ───────────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--text);
+}
+.topbar-left p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.sign-out-btn {
+  padding: 8px 16px;
+  background: #2c1515;
+  border: 1px solid #7f1d1d;
+  border-radius: var(--radius-sm);
+  color: #EF4444;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.sign-out-btn:hover { background: #7f1d1d; color: #fff; }
+.user-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+/* ── Page Sections ─────────────────────────────────────────────── */
+.page { display: none; padding: 32px; animation: fadeUp .4s ease; }
+.page.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Auth Screen ───────────────────────────────────────────────── */
+#auth-screen {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 999;
+  background-image: radial-gradient(ellipse at 20% 50%, #2563eb18 0%, transparent 60%),
+                    radial-gradient(ellipse at 80% 20%, #7c3aed12 0%, transparent 50%);
+}
+.auth-card {
+  width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 28px;
+  padding: 40px;
+  box-shadow: 0 32px 80px rgba(0,0,0,.5);
+  animation: fadeUp .5s ease;
+}
+.auth-logo {
+  width: 72px; height: 72px;
+  background: var(--blue);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 32px #2563eb44;
+}
+.auth-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px; font-weight: 800;
+  text-align: center; margin-bottom: 4px;
+}
+.auth-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; }
+
+.feature-chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin-bottom: 28px;
+}
+.feature-chip {
+  padding: 5px 12px;
+  background: var(--bg);
+  border: 1px solid var(--blue);
+  border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  color: #93C5FD;
+}
+
+.field-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase; }
+.field-input {
+  width: 100%;
+  padding: 13px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  margin-bottom: 16px;
+  transition: border-color .2s;
+  outline: none;
+}
+.field-input:focus { border-color: var(--blue); }
+.field-input::placeholder { color: var(--muted); }
+
+.primary-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--blue);
+  border: none; border-radius: 16px;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+  letter-spacing: .3px;
+}
+.primary-btn:hover { background: var(--blue-lt); transform: translateY(-1px); box-shadow: 0 8px 24px #2563eb55; }
+.primary-btn:active { transform: translateY(0); }
+.auth-terms { text-align: center; font-size: 11px; color: var(--muted); margin-top: 16px; }
+
+/* ── Section Header ────────────────────────────────────────────── */
+.section-header {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 800;
+  color: var(--muted); letter-spacing: 1.6px;
+  text-transform: uppercase;
+  margin-bottom: 14px; margin-top: 8px;
+}
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+/* ── Stats Row ─────────────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-icon  { font-size: 22px; margin-bottom: 6px; }
+.stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 900; color: var(--blue); }
+.stat-label { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* ── Tab Bar ───────────────────────────────────────────────────── */
+.tab-bar {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding-bottom: 4px;
+  margin-bottom: 24px;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 30px;
+  color: var(--muted2); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.tab-btn:hover { border-color: var(--blue-lt); color: var(--text); }
+.tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* ── Tool Card ─────────────────────────────────────────────────── */
+.tool-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  border-top-width: 3px;
+  margin-bottom: 20px;
+}
+.tool-header { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.tool-icon-box {
+  width: 54px; height: 54px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+}
+.tool-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; }
+.tool-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+.form-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block;
+}
+.form-textarea {
+  width: 100%;
+  padding: 15px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border2);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 14px; line-height: 1.6;
+  font-family: 'DM Sans', sans-serif;
+  resize: vertical; min-height: 130px;
+  margin-bottom: 18px;
+  transition: border-color .2s; outline: none;
+}
+.form-textarea:focus { border-color: var(--blue); }
+.form-textarea::placeholder { color: var(--muted); }
+
+.form-input {
+  width: 100%;
+  padding: 12px 15px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 18px;
+  transition: border-color .2s; outline: none;
+}
+.form-input:focus { border-color: var(--blue); }
+.form-input::placeholder { color: var(--muted); }
+
+.options-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.option-btn {
+  padding: 8px 18px;
+  background: var(--bg2); border: 1.5px solid var(--border2);
+  border-radius: 30px; color: var(--muted2);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif; text-transform: capitalize;
+}
+.option-btn:hover { border-color: var(--muted); color: var(--text); }
+.option-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.run-btn {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px;
+  border: none; border-radius: 16px;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .2s;
+  letter-spacing: .3px;
+}
+.run-btn:hover { filter: brightness(1.15); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.run-btn:active { transform: translateY(0); }
+.run-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* ── Result Box ────────────────────────────────────────────────── */
+.result-box {
+  background: #0B0F1A;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+  animation: fadeUp .35s ease;
+}
+.result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.result-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.clear-btn {
+  background: none; border: none; color: var(--muted); font-size: 13px;
+  font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+.clear-btn:hover { color: var(--text); }
+.result-divider { height: 2px; border-radius: 1px; margin-bottom: 16px; opacity: .6; }
+.result-text { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #94A3B8; line-height: 1.7; white-space: pre-wrap; }
+.rerun-btn {
+  margin-top: 16px; width: 100%;
+  padding: 11px; border-radius: 12px; border-width: 1.5px; border-style: solid;
+  background: none; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all .2s;
+}
+.rerun-btn:hover { filter: brightness(1.2); }
+
+/* ── Quick Examples ────────────────────────────────────────────── */
+.examples-section { margin-top: 8px; }
+.example-card {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  margin-bottom: 10px; cursor: pointer;
+  transition: all .2s;
+}
+.example-card:hover { border-color: var(--blue-lt); transform: translateX(4px); }
+.example-icon { font-size: 22px; flex-shrink: 0; }
+.example-text { flex: 1; font-size: 13px; color: var(--muted2); line-height: 1.5; }
+.example-arrow { color: var(--blue); font-size: 18px; font-weight: 700; }
+
+/* ── Automations Page ──────────────────────────────────────────── */
+.server-offline {
+  background: #1c0a0a; border: 1px solid #7f1d1d;
+  border-radius: var(--radius); padding: 20px; margin-bottom: 24px;
+}
+.offline-title { color: #FCA5A5; font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+.offline-msg   { color: var(--muted); font-size: 13px; }
+.offline-url   { color: var(--blue-lt); font-family: 'JetBrains Mono', monospace; font-size: 13px; margin-top: 4px; }
+.retry-btn {
+  margin-top: 12px;
+  padding: 10px 20px; background: var(--blue); border: none;
+  border-radius: var(--radius-sm); color: #fff;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.retry-btn:hover { background: var(--blue-lt); }
+
+.create-toggle-btn {
+  width: 100%;
+  padding: 16px; background: var(--blue); border: none;
+  border-radius: 16px; color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .2s;
+}
+.create-toggle-btn:hover { background: var(--blue-lt); }
+.create-toggle-btn.cancel {
+  background: var(--card); border: 1.5px solid var(--border);
+  color: var(--muted2);
+}
+
+.form-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  margin-top: 12px; animation: fadeUp .3s ease;
+}
+
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip {
+  padding: 7px 14px;
+  background: var(--bg2); border: 1.5px solid var(--border2);
+  border-radius: 30px; color: var(--muted2);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .2s; text-transform: capitalize;
+  font-family: 'DM Sans', sans-serif;
+}
+.chip:hover { border-color: var(--blue-lt); color: var(--text); }
+.chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.switch-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.switch-label { font-size: 14px; font-weight: 600; color: var(--muted2); }
+.toggle {
+  width: 48px; height: 26px; background: var(--border2);
+  border-radius: 13px; position: relative; cursor: pointer; transition: background .2s;
+  border: none; flex-shrink: 0;
+}
+.toggle.on { background: var(--blue); }
+.toggle-thumb {
+  width: 20px; height: 20px; background: #fff;
+  border-radius: 50%; position: absolute; top: 3px; left: 3px;
+  transition: left .2s; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.toggle.on .toggle-thumb { left: 25px; }
+
+.create-btn {
+  width: 100%;
+  padding: 15px; background: var(--blue); border: none;
+  border-radius: 14px; color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .2s;
+}
+.create-btn:hover { background: var(--blue-lt); }
+
+.rule-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  margin-bottom: 12px; transition: border-color .2s;
+}
+.rule-card:hover { border-color: var(--border2); }
+.rule-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.rule-icon-box {
+  width: 42px; height: 42px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  background: #2563eb18;
+}
+.rule-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--text); }
+.rule-meta { font-size: 12px; color: var(--muted); margin-top: 4px; text-transform: capitalize; }
+.rule-runs { font-size: 11px; color: var(--blue-lt); font-weight: 700; margin-top: 4px; }
+.rule-actions { display: flex; gap: 10px; }
+
+.run-now-btn {
+  flex: 1; padding: 11px; background: var(--blue);
+  border: none; border-radius: 12px; color: #fff;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.run-now-btn:hover { background: var(--blue-lt); }
+
+.delete-btn {
+  padding: 11px 18px; background: #1c0a0a;
+  border: 1.5px solid #7f1d1d; border-radius: 12px; color: #EF4444;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all .2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.delete-btn:hover { background: #7f1d1d; color: #fff; }
+
+.empty-card {
+  background: var(--card); border: 1.5px dashed var(--border);
+  border-radius: var(--radius); padding: 50px;
+  text-align: center;
+}
+.empty-icon { font-size: 44px; margin-bottom: 12px; }
+.empty-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: var(--muted2); }
+.empty-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* ── Activity ──────────────────────────────────────────────────── */
+.activity-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+}
+.activity-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.activity-row:last-child { border-bottom: none; }
+.activity-ref  { font-size: 13px; font-weight: 600; color: var(--muted2); }
+.activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ── Settings Page ─────────────────────────────────────────────── */
+.settings-hero {
+  display: flex; align-items: center; gap: 18px;
+  padding-bottom: 28px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-avatar-ring {
+  width: 62px; height: 62px; border-radius: 50%;
+  border: 2px solid var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hero-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.hero-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 900; }
+.hero-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.saved-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: #052E16; border: 1px solid #166534;
+  padding: 7px 14px; border-radius: 30px; margin-left: auto;
+}
+.saved-dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; }
+.saved-text { color: #22C55E; font-weight: 700; font-size: 12px; }
+
+.settings-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 10px;
+  transition: border-color .2s; cursor: default;
+}
+.settings-row.clickable { cursor: pointer; }
+.settings-row.clickable:hover { border-color: var(--border2); }
+.settings-icon-box {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.settings-label { font-size: 15px; font-weight: 700; color: var(--text); }
+.settings-desc  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.settings-right { margin-left: auto; }
+
+.lang-pill {
+  padding: 6px 14px; border-radius: 12px; border-width: 1px; border-style: solid;
+  font-size: 13px; font-weight: 800;
+}
+.version-pill {
+  background: #052E16; border: 1px solid #166534;
+  padding: 5px 12px; border-radius: 10px;
+  color: #22C55E; font-size: 11px; font-weight: 800;
+}
+.danger-label { color: #EF4444 !important; }
+
+.about-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; margin-bottom: 10px;
+}
+.about-top { display: flex; align-items: center; gap: 14px; padding: 18px; }
+.app-icon-box {
+  width: 52px; height: 52px; border-radius: 16px; background: var(--blue);
+  display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
+}
+.app-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 900; }
+.app-tagline { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.about-divider { height: 1px; background: var(--border); margin: 0 18px; }
+.about-stats { display: flex; justify-content: space-around; padding: 16px; }
+.about-stat { text-align: center; }
+.about-stat-icon { font-size: 20px; margin-bottom: 4px; }
+.about-stat-label { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+/* ── Footer ────────────────────────────────────────────────────── */
+.page-footer { text-align: center; margin-top: 36px; color: var(--muted); font-size: 12px; }
+.page-footer span { color: var(--border2); }
+
+/* ── Upload Area ───────────────────────────────────────────────── */
+.upload-area {
+  border: 2px dashed var(--border2); border-radius: var(--radius);
+  padding: 50px; text-align: center;
+  cursor: pointer; transition: all .2s; margin-top: 8px;
+  background: var(--bg2);
+}
+.upload-area:hover { border-color: var(--blue); background: #2563eb0a; }
+.upload-icon { font-size: 46px; margin-bottom: 12px; }
+.upload-text { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: #1e40af; }
+.upload-sub  { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* ── Loading Spinner ───────────────────────────────────────────── */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Toast ─────────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  padding: 12px 20px;
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  z-index: 9999;
+  animation: slideIn .3s ease;
+  transform: translateY(0);
+}
+@keyframes slideIn { from { transform:translateY(20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+.toast.success { border-color: #166534; }
+.toast.error   { border-color: #7f1d1d; }
+
+/* ── Responsive ────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .page { padding: 20px; }
+  .stats-row { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .topbar { padding: 14px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Auth Screen ─────────────────────────────────────────────────────────── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">✉️</div>
+    <h1 class="auth-title">Email Automation</h1>
+    <p class="auth-sub">AI-powered email management platform</p>
+    <div class="feature-chips">
+      <span class="feature-chip">✍️ Compose</span>
+      <span class="feature-chip">📋 Summarize</span>
+      <span class="feature-chip">🏷️ Classify</span>
+      <span class="feature-chip">✏️ Rewrite</span>
+      <span class="feature-chip">🔍 Extract</span>
+    </div>
+    <label class="field-label">Email address</label>
+    <input class="field-input" id="auth-email" type="email" placeholder="you@company.com"/>
+    <label class="field-label">Password</label>
+    <input class="field-input" id="auth-password" type="password" placeholder="Min. 6 characters"/>
+    <button class="primary-btn" onclick="handleAuth()">Sign In →</button>
+    <p class="auth-terms">Secure · Private · AI-Powered by OpenAI</p>
+  </div>
+</div>
+
+<!-- ── App Shell ───────────────────────────────────────────────────────────── -->
+<div class="app" id="app-shell" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">✉️</div>
+      <div>
+        <div class="brand-name">Email<br/>Automation</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showPage('compose')" data-page="compose">
+        <span class="nav-icon">✍️</span><span class="nav-label">Compose</span>
+      </button>
+      <button class="nav-item" onclick="showPage('tools')" data-page="tools">
+        <span class="nav-icon">⚡</span><span class="nav-label">AI Tools</span>
+      </button>
+      <button class="nav-item" onclick="showPage('automations')" data-page="automations">
+        <span class="nav-icon">🔄</span><span class="nav-label">Workflows</span>
+      </button>
+      <button class="nav-item" onclick="showPage('settings')" data-page="settings">
+        <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="server-status">
+        <div class="status-dot"></div>
+        <span>Server connected</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">Compose Email</h1>
+        <p id="page-sub">Describe what you want — AI writes the full email</p>
+      </div>
+      <div class="topbar-right">
+        <div class="user-badge">👤 <span id="user-email-display">user@email.com</span></div>
+        <button class="sign-out-btn" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- ── COMPOSE PAGE ──────────────────────────────────────────────────── -->
+    <div class="page active" id="page-compose">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="setComposeTab('compose',this)">✍️ Compose</button>
+        <button class="tab-btn" onclick="setComposeTab('summarize',this)">📋 Summarize</button>
+        <button class="tab-btn" onclick="setComposeTab('classify',this)">🏷️ Classify</button>
+        <button class="tab-btn" onclick="setComposeTab('rewrite',this)">✏️ Rewrite</button>
+        <button class="tab-btn" onclick="setComposeTab('extract',this)">🔍 Extract</button>
+        <button class="tab-btn" onclick="setComposeTab('upload',this)">📤 Upload</button>
+      </div>
+
+      <!-- Compose -->
+      <div id="ctab-compose">
+        <div class="tool-card" style="border-top-color:#2563EB">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#2563eb18">✍️</div>
+            <div>
+              <div class="tool-name">Compose Email</div>
+              <div class="tool-desc">Describe what you want to say — AI writes the full email for you</div>
+            </div>
+          </div>
+          <label class="form-label">What should the email be about?</label>
+          <textarea class="form-textarea" id="compose-input" placeholder="e.g. Follow up with a client about their unpaid invoice from last month, keep it polite but firm..."></textarea>
+          <button class="run-btn" style="background:#2563EB" onclick="runCompose()">
+            <span>⚡</span><span>Generate Email</span>
+          </button>
+        </div>
+        <div id="compose-result" style="display:none"></div>
+        <div id="compose-examples" class="examples-section">
+          <div class="section-header">💡 Quick Examples</div>
+          <div class="example-card" onclick="useExample('compose','Follow up with a client about the overdue payment from last month, be polite but firm')">
+            <span class="example-icon">💼</span>
+            <span class="example-text">Follow up on an overdue payment — polite but firm</span>
+            <span class="example-arrow">→</span>
+          </div>
+          <div class="example-card" onclick="useExample('compose','Write a professional introduction email to a potential business partner')">
+            <span class="example-icon">🤝</span>
+            <span class="example-text">Introduction email to a new business partner</span>
+            <span class="example-arrow">→</span>
+          </div>
+          <div class="example-card" onclick="useExample('compose','Send a thank you email to a client after completing a project successfully')">
+            <span class="example-icon">🎉</span>
+            <span class="example-text">Thank you email after project completion</span>
+            <span class="example-arrow">→</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summarize -->
+      <div id="ctab-summarize" style="display:none">
+        <div class="tool-card" style="border-top-color:#7C3AED">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#7c3aed18">📋</div>
+            <div>
+              <div class="tool-name">Summarize Email</div>
+              <div class="tool-desc">Paste a long email and get a quick, clear summary</div>
+            </div>
+          </div>
+          <label class="form-label">Paste email content</label>
+          <textarea class="form-textarea" id="sum-input" placeholder="Paste the full email here..."></textarea>
+          <label class="form-label">Summary length</label>
+          <div class="options-row">
+            <button class="option-btn active" onclick="setOption(this,'sum-length','short')">Short</button>
+            <button class="option-btn" onclick="setOption(this,'sum-length','medium')">Medium</button>
+            <button class="option-btn" onclick="setOption(this,'sum-length','long')">Long</button>
+          </div>
+          <input type="hidden" id="sum-length" value="short"/>
+          <button class="run-btn" style="background:#7C3AED" onclick="runSummarize()">
+            <span>📋</span><span>Summarize Email</span>
+          </button>
+        </div>
+        <div id="sum-result" style="display:none"></div>
+      </div>
+
+      <!-- Classify -->
+      <div id="ctab-classify" style="display:none">
+        <div class="tool-card" style="border-top-color:#D97706">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#d9770618">🏷️</div>
+            <div>
+              <div class="tool-name">Classify Email</div>
+              <div class="tool-desc">Auto-categorize any email by type and priority</div>
+            </div>
+          </div>
+          <label class="form-label">Paste email to classify</label>
+          <textarea class="form-textarea" id="cls-input" placeholder="Paste the email content here..."></textarea>
+          <button class="run-btn" style="background:#D97706" onclick="runClassify()">
+            <span>🏷️</span><span>Classify Email</span>
+          </button>
+        </div>
+        <div id="cls-result" style="display:none"></div>
+      </div>
+
+      <!-- Rewrite -->
+      <div id="ctab-rewrite" style="display:none">
+        <div class="tool-card" style="border-top-color:#059669">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#05966918">✏️</div>
+            <div>
+              <div class="tool-name">Rewrite Email</div>
+              <div class="tool-desc">Improve or change the tone of any email instantly</div>
+            </div>
+          </div>
+          <label class="form-label">Paste email to rewrite</label>
+          <textarea class="form-textarea" id="rew-input" placeholder="Paste the email you want to improve..."></textarea>
+          <label class="form-label">Select tone</label>
+          <div class="options-row">
+            <button class="option-btn active" onclick="setOption(this,'rew-tone','professional')">Professional</button>
+            <button class="option-btn" onclick="setOption(this,'rew-tone','casual')">Casual</button>
+            <button class="option-btn" onclick="setOption(this,'rew-tone','formal')">Formal</button>
+            <button class="option-btn" onclick="setOption(this,'rew-tone','friendly')">Friendly</button>
+            <button class="option-btn" onclick="setOption(this,'rew-tone','concise')">Concise</button>
+          </div>
+          <input type="hidden" id="rew-tone" value="professional"/>
+          <button class="run-btn" style="background:#059669" onclick="runRewrite()">
+            <span>✏️</span><span>Rewrite Email</span>
+          </button>
+        </div>
+        <div id="rew-result" style="display:none"></div>
+      </div>
+
+      <!-- Extract -->
+      <div id="ctab-extract" style="display:none">
+        <div class="tool-card" style="border-top-color:#2563EB">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#2563eb18">🔍</div>
+            <div>
+              <div class="tool-name">Extract Info</div>
+              <div class="tool-desc">Pull out names, emails, deadlines & actions from any email</div>
+            </div>
+          </div>
+          <label class="form-label">Paste email to extract from</label>
+          <textarea class="form-textarea" id="ext-input" placeholder="e.g. Hi, I'm John from Acme Corp. Please send the invoice to billing@acme.com by Friday March 10th. Total amount due: $2,500..."></textarea>
+          <label class="form-label">Fields to extract</label>
+          <input class="form-input" id="ext-fields" value="sender_name, sender_email, phone, deadline, action_required, amount, company"/>
+          <button class="run-btn" style="background:#2563EB" onclick="runExtract()">
+            <span>🔍</span><span>Extract Info</span>
+          </button>
+        </div>
+        <div id="ext-result" style="display:none"></div>
+      </div>
+
+      <!-- Upload -->
+      <div id="ctab-upload" style="display:none">
+        <div class="tool-card" style="border-top-color:#2563EB">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#2563eb18">📤</div>
+            <div>
+              <div class="tool-name">Bulk Upload</div>
+              <div class="tool-desc">Upload email files to trigger your automation pipeline</div>
+            </div>
+          </div>
+          <div class="upload-area" onclick="document.getElementById('file-input').click()">
+            <div class="upload-icon">📧</div>
+            <div class="upload-text">Click to upload email file</div>
+            <div class="upload-sub">Supports .eml, .pdf, .docx, .csv</div>
+          </div>
+          <input type="file" id="file-input" style="display:none" onchange="handleUpload(this)"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI TOOLS PAGE ──────────────────────────────────────────────────── -->
+    <div class="page" id="page-tools">
+      <div class="tab-bar" id="tools-tab-bar">
+        <button class="tab-btn active" onclick="setToolTab('extract',this,'#2563EB')">🔍 Extract</button>
+        <button class="tab-btn" onclick="setToolTab('summarize',this,'#7C3AED')">📝 Summarize</button>
+        <button class="tab-btn" onclick="setToolTab('classify',this,'#D97706')">🏷️ Classify</button>
+        <button class="tab-btn" onclick="setToolTab('rewrite',this,'#059669')">✏️ Rewrite</button>
+        <button class="tab-btn" onclick="setToolTab('ask',this,'#DC2626')">💬 Ask AI</button>
+      </div>
+
+      <!-- Extract -->
+      <div id="ttab-extract">
+        <div class="tool-card" style="border-top-color:#2563EB">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#2563eb18">🔍</div>
+            <div>
+              <div class="tool-name">Extract</div>
+              <div class="tool-desc">Pull structured data from any email</div>
+            </div>
+          </div>
+          <label class="form-label">Email to extract from</label>
+          <textarea class="form-textarea" id="t-ext-input" placeholder="e.g. Invoice 456 from Mike Store, total $320, due April 1st..."></textarea>
+          <label class="form-label">Fields to extract</label>
+          <input class="form-input" id="t-ext-fields" value="name, email, phone, date, amount"/>
+          <button class="run-btn" style="background:#2563EB" onclick="runTool('extract')">▶ Run Extract</button>
+        </div>
+        <div id="ttab-extract-result" style="display:none"></div>
+      </div>
+
+      <!-- Summarize -->
+      <div id="ttab-summarize" style="display:none">
+        <div class="tool-card" style="border-top-color:#7C3AED">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#7c3aed18">📝</div>
+            <div>
+              <div class="tool-name">Summarize</div>
+              <div class="tool-desc">Condense long emails instantly</div>
+            </div>
+          </div>
+          <label class="form-label">Email to summarize</label>
+          <textarea class="form-textarea" id="t-sum-input" placeholder="Paste any long email or document here..."></textarea>
+          <label class="form-label">Summary Length</label>
+          <div class="options-row">
+            <button class="option-btn active" onclick="setOption(this,'t-sum-length','short')">Short</button>
+            <button class="option-btn" onclick="setOption(this,'t-sum-length','medium')">Medium</button>
+            <button class="option-btn" onclick="setOption(this,'t-sum-length','long')">Long</button>
+          </div>
+          <input type="hidden" id="t-sum-length" value="short"/>
+          <button class="run-btn" style="background:#7C3AED" onclick="runTool('summarize')">▶ Run Summarize</button>
+        </div>
+        <div id="ttab-summarize-result" style="display:none"></div>
+      </div>
+
+      <!-- Classify -->
+      <div id="ttab-classify" style="display:none">
+        <div class="tool-card" style="border-top-color:#D97706">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#d9770618">🏷️</div>
+            <div>
+              <div class="tool-name">Classify</div>
+              <div class="tool-desc">Categorize and label your emails</div>
+            </div>
+          </div>
+          <label class="form-label">Email to classify</label>
+          <textarea class="form-textarea" id="t-cls-input" placeholder="e.g. I am frustrated with the service quality..."></textarea>
+          <button class="run-btn" style="background:#D97706" onclick="runTool('classify')">▶ Run Classify</button>
+        </div>
+        <div id="ttab-classify-result" style="display:none"></div>
+      </div>
+
+      <!-- Rewrite -->
+      <div id="ttab-rewrite" style="display:none">
+        <div class="tool-card" style="border-top-color:#059669">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#05966918">✏️</div>
+            <div>
+              <div class="tool-name">Rewrite</div>
+              <div class="tool-desc">Transform email tone and style</div>
+            </div>
+          </div>
+          <label class="form-label">Email to rewrite</label>
+          <textarea class="form-textarea" id="t-rew-input" placeholder="hey can u fix this asap its broken and i need it now..."></textarea>
+          <label class="form-label">Writing Tone</label>
+          <div class="options-row">
+            <button class="option-btn active" onclick="setOption(this,'t-rew-tone','professional')">Professional</button>
+            <button class="option-btn" onclick="setOption(this,'t-rew-tone','casual')">Casual</button>
+            <button class="option-btn" onclick="setOption(this,'t-rew-tone','formal')">Formal</button>
+            <button class="option-btn" onclick="setOption(this,'t-rew-tone','friendly')">Friendly</button>
+            <button class="option-btn" onclick="setOption(this,'t-rew-tone','concise')">Concise</button>
+          </div>
+          <input type="hidden" id="t-rew-tone" value="professional"/>
+          <button class="run-btn" style="background:#059669" onclick="runTool('rewrite')">▶ Run Rewrite</button>
+        </div>
+        <div id="ttab-rewrite-result" style="display:none"></div>
+      </div>
+
+      <!-- Ask AI -->
+      <div id="ttab-ask" style="display:none">
+        <div class="tool-card" style="border-top-color:#DC2626">
+          <div class="tool-header">
+            <div class="tool-icon-box" style="background:#dc262618">💬</div>
+            <div>
+              <div class="tool-name">Ask AI</div>
+              <div class="tool-desc">Free-form AI assistance for any email task</div>
+            </div>
+          </div>
+          <label class="form-label">Your question</label>
+          <textarea class="form-textarea" id="t-ask-input" placeholder="Ask anything — analyze, explain, draft an email..."></textarea>
+          <button class="run-btn" style="background:#DC2626" onclick="runTool('ask')">▶ Ask AI</button>
+        </div>
+        <div id="ttab-ask-result" style="display:none"></div>
+      </div>
+
+      <!-- Quick Examples -->
+      <div class="examples-section" id="tools-examples">
+        <div class="section-header">💡 Quick Examples</div>
+        <div class="example-card" onclick="useTool('extract','Invoice 456 from Mike Store, total $320, due April 1st')">
+          <span class="example-icon">🧾</span>
+          <span class="example-text">Extract invoice data — Mike Store, $320, April 1st</span>
+          <span class="example-arrow">→</span>
+        </div>
+        <div class="example-card" onclick="useTool('summarize','AI is transforming every industry from healthcare to finance...')">
+          <span class="example-icon">📧</span>
+          <span class="example-text">Summarize a long email thread or article</span>
+          <span class="example-arrow">→</span>
+        </div>
+        <div class="example-card" onclick="useTool('classify','I am extremely frustrated with your service, nothing works!')">
+          <span class="example-icon">😤</span>
+          <span class="example-text">Classify an angry customer complaint email</span>
+          <span class="example-arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AUTOMATIONS PAGE ───────────────────────────────────────────────── -->
+    <div class="page" id="page-automations">
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="stat-active">0</div><div class="stat-label">Active</div></div>
+        <div class="stat-card"><div class="stat-icon">▶️</div><div class="stat-value" id="stat-runs">0</div><div class="stat-label">Runs</div></div>
+      </div>
+
+      <div class="section-header">📋 Recent Activity</div>
+      <div class="activity-card" id="activity-list" style="margin-bottom:24px">
+        <div style="text-align:center;color:var(--muted);padding:12px;font-size:13px">No recent activity yet</div>
+      </div>
+
+      <div id="create-btn-wrap" style="margin-bottom:12px">
+        <button class="create-toggle-btn" id="create-toggle-btn" onclick="toggleCreateForm()">+ New Email Automation</button>
+      </div>
+
+      <div id="create-form" style="display:none" class="form-card">
+        <label class="form-label">Workflow Name</label>
+        <input class="field-input" id="wf-name" placeholder="e.g. Daily Invoice Summary"/>
+        <label class="form-label">Trigger</label>
+        <div class="chip-row" id="trigger-chips">
+          <button class="chip active" onclick="setChip(this,'wf-trigger','manual')">manual</button>
+          <button class="chip" onclick="setChip(this,'wf-trigger','schedule')">schedule</button>
+          <button class="chip" onclick="setChip(this,'wf-trigger','webhook')">webhook</button>
+          <button class="chip" onclick="setChip(this,'wf-trigger','file upload')">file upload</button>
+          <button class="chip" onclick="setChip(this,'wf-trigger','api call')">api call</button>
+        </div>
+        <input type="hidden" id="wf-trigger" value="manual"/>
+        <label class="form-label">Action</label>
+        <div class="chip-row" id="action-chips">
+          <button class="chip active" onclick="setChip(this,'wf-action','notify admin')">notify admin</button>
+          <button class="chip" onclick="setChip(this,'wf-action','summarize')">summarize</button>
+          <button class="chip" onclick="setChip(this,'wf-action','classify')">classify</button>
+          <button class="chip" onclick="setChip(this,'wf-action','rewrite')">rewrite</button>
+          <button class="chip" onclick="setChip(this,'wf-action','extract')">extract</button>
+          <button class="chip" onclick="setChip(this,'wf-action','send email')">send email</button>
+        </div>
+        <input type="hidden" id="wf-action" value="notify admin"/>
+        <div class="switch-row">
+          <span class="switch-label">Activate immediately</span>
+          <button class="toggle on" id="wf-active-toggle" onclick="toggleSwitch(this)">
+            <div class="toggle-thumb"></div>
+          </button>
+        </div>
+        <button class="create-btn" onclick="createAutomation()">⚡ Create Automation</button>
+      </div>
+
+      <div class="section-header" style="margin-top:24px">⚡ Workflows</div>
+      <div id="automations-list">
+        <div class="empty-card">
+          <div class="empty-icon">✉️</div>
+          <div class="empty-title">No automations yet</div>
+          <div class="empty-sub">Create your first email workflow above</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS PAGE ──────────────────────────────────────────────────── -->
+    <div class="page" id="page-settings">
+      <div class="settings-hero">
+        <div class="hero-avatar-ring">
+          <div class="hero-avatar">✉️</div>
+        </div>
+        <div>
+          <div class="hero-title">Settings</div>
+          <div class="hero-sub" id="settings-email-display">user@email.com</div>
+        </div>
+        <div class="saved-pill" id="saved-pill" style="display:none">
+          <div class="saved-dot"></div>
+          <span class="saved-text">Saved</span>
+        </div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="section-header" style="margin-top:24px">🎨 Appearance</div>
+      <div class="settings-row">
+        <div class="settings-icon-box" style="background:#7c3aed18">🌙</div>
+        <div>
+          <div class="settings-label">Dark Mode</div>
+          <div class="settings-desc">Easier on the eyes at night</div>
+        </div>
+        <div class="settings-right">
+          <button class="toggle on" id="dark-mode-toggle" onclick="toggleDarkMode(this)">
+            <div class="toggle-thumb"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="section-header">⚙️ Preferences</div>
+      <div class="settings-row">
+        <div class="settings-icon-box" style="background:#2563eb18">🔔</div>
+        <div>
+          <div class="settings-label">Push Notifications</div>
+          <div class="settings-desc">Get notified when automations run</div>
+        </div>
+        <div class="settings-right">
+          <button class="toggle on" id="notif-toggle" onclick="toggleSetting(this,'notifications')">
+            <div class="toggle-thumb"></div>
+          </button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-icon-box" style="background:#05966918">☁️</div>
+        <div>
+          <div class="settings-label">Auto-Save</div>
+          <div class="settings-desc">Save changes automatically</div>
+        </div>
+        <div class="settings-right">
+          <button class="toggle on" id="autosave-toggle" onclick="toggleSetting(this,'autoSave')">
+            <div class="toggle-thumb"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="section-header">🌍 Language & Region</div>
+      <div class="settings-row clickable" onclick="toggleLanguage()">
+        <div class="settings-icon-box" style="background:#d9770618">🌍</div>
+        <div>
+          <div class="settings-label">Language</div>
+          <div class="settings-desc">Tap to switch language</div>
+        </div>
+        <div class="settings-right">
+          <div class="lang-pill" id="lang-pill" style="background:#2563eb18;border-color:#2563eb40;color:#2563EB">English</div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="section-header">ℹ️ About</div>
+      <div class="about-card">
+        <div class="about-top">
+          <div class="app-icon-box">✉️</div>
+          <div>
+            <div class="app-name">Email Automation</div>
+            <div class="app-tagline">AI-powered email management</div>
+          </div>
+          <div class="version-pill" style="margin-left:auto">v2.0.0</div>
+        </div>
+        <div class="about-divider"></div>
+        <div class="about-stats">
+          <div class="about-stat"><div class="about-stat-icon">✍️</div><div class="about-stat-label">Compose</div></div>
+          <div class="about-stat"><div class="about-stat-icon">🏷️</div><div class="about-stat-label">Classify</div></div>
+          <div class="about-stat"><div class="about-stat-icon">🔍</div><div class="about-stat-label">Extract</div></div>
+          <div class="about-stat"><div class="about-stat-icon">✏️</div><div class="about-stat-label">Rewrite</div></div>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div class="section-header">🔐 Account</div>
+      <div class="settings-row clickable" onclick="restoreDefaults()" style="border-color:#ef444418">
+        <div class="settings-icon-box" style="background:#ef444418">↺</div>
+        <div>
+          <div class="settings-label danger-label">Restore Defaults</div>
+          <div class="settings-desc">Reset all settings to original</div>
+        </div>
+        <div class="settings-right" style="color:#EF4444;font-size:18px">›</div>
+      </div>
+
+      <div class="page-footer">
+        Made with ❤️ · Email Automation © 2026<br/>
+        <span>Powered by OpenAI</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const API_URL = 'http://192.168.150.134:3000';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentUser = null;
+let automations = [];
+let activity    = [];
+let totalRuns   = 0;
+let wfActiveState = true;
+const settings = { isDarkMode: true, notifications: true, autoSave: true, language: 'English' };
+
+const PAGE_META = {
+  compose:     { title: 'Compose Email',    sub: 'Describe what you want — AI writes the full email' },
+  tools:       { title: 'AI Tools',         sub: 'Extract, summarize, classify, rewrite and more' },
+  automations: { title: 'Email Workflows',  sub: 'Manage your automation pipelines' },
+  settings:    { title: 'Settings',         sub: 'Customize your experience' },
+};
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function handleAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass  = document.getElementById('auth-password').value;
+  if (!email.includes('@')) { showToast('Enter a valid email', 'error'); return; }
+  if (pass.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+  currentUser = { email };
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+  document.getElementById('user-email-display').textContent = email;
+  document.getElementById('settings-email-display').textContent = email;
+  showToast('Welcome back! 👋', 'success');
+}
+
+document.getElementById('auth-password').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+
+function signOut() {
+  if (!confirm('Sign out?')) return;
+  document.getElementById('auth-email').value = '';
+  document.getElementById('auth-password').value = '';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-shell').style.display = 'none';
+  currentUser = null;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+  const meta = PAGE_META[name];
+  document.getElementById('page-title').textContent = meta.title;
+  document.getElementById('page-sub').textContent   = meta.sub;
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function setComposeTab(tab, btn) {
+  ['compose','summarize','classify','rewrite','extract','upload'].forEach(t => {
+    document.getElementById('ctab-' + t).style.display = 'none';
+  });
+  document.querySelectorAll('#page-compose .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('ctab-' + tab).style.display = 'block';
+  btn.classList.add('active');
+}
+
+function setToolTab(tab, btn, color) {
+  ['extract','summarize','classify','rewrite','ask'].forEach(t => {
+    document.getElementById('ttab-' + t).style.display = 'none';
+  });
+  document.querySelectorAll('#page-tools .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('ttab-' + tab).style.display = 'block';
+  btn.classList.add('active');
+  document.getElementById('tools-examples').style.display = 'none';
+}
+
+// ── Option Buttons ────────────────────────────────────────────────────────────
+function setOption(btn, hiddenId, value) {
+  const parent = btn.closest('.options-row');
+  parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(hiddenId).value = value;
+}
+
+function setChip(btn, hiddenId, value) {
+  const parent = btn.closest('.chip-row');
+  parent.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(hiddenId).value = value;
+}
+
+// ── API call ──────────────────────────────────────────────────────────────────
+async function callAPI(endpoint, body) {
+  const res  = await fetch(API_URL + endpoint, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'Request failed');
+  return json;
+}
+
+function extractResult(json) {
+  const d = json.data;
+  if (d?.reply)     return d.reply;
+  if (d?.summary)   return d.summary;
+  if (d?.rewritten) return d.rewritten;
+  if (d?.category)  return `Category: ${d.category}\nConfidence: ${d.confidence}\nReason: ${d.reason}`;
+  if (d?.extracted) return JSON.stringify(d.extracted, null, 2);
+  return JSON.stringify(d, null, 2);
+}
+
+// ── Result rendering ──────────────────────────────────────────────────────────
+function renderResult(containerId, label, icon, accent, text) {
+  const el = document.getElementById(containerId);
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="result-header">
+        <div class="result-badge" style="background:${accent}18;color:${accent}">${icon} ${label}</div>
+        <button class="clear-btn" onclick="document.getElementById('${containerId}').style.display='none'">✕ Clear</button>
+      </div>
+      <div class="result-divider" style="background:${accent}"></div>
+      <div class="result-text">${escHtml(text)}</div>
+      <button class="rerun-btn" style="border-color:${accent};color:${accent}" onclick="document.getElementById('${containerId}').style.display='none'">↻ Run Again</button>
+    </div>`;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setLoading(btnEl, loading) {
+  if (loading) {
+    btnEl._orig = btnEl.innerHTML;
+    btnEl.innerHTML = '<span class="spinner"></span>';
+    btnEl.disabled = true;
+  } else {
+    btnEl.innerHTML = btnEl._orig || btnEl.innerHTML;
+    btnEl.disabled = false;
+  }
+}
+
+// ── Compose Actions ───────────────────────────────────────────────────────────
+async function runCompose() {
+  const text = document.getElementById('compose-input').value.trim();
+  if (!text) { showToast('Please describe the email you want to write', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    const json = await callAPI('/api/chat', { message: text, systemPrompt: 'You are an expert email writer. Write a professional, clear, and compelling email based on the user\'s description. Include a subject line at the top formatted as "Subject: ..." followed by the email body.' });
+    document.getElementById('compose-examples').style.display = 'none';
+    renderResult('compose-result', 'Generated Email', '✉️', '#2563EB', json.data.reply);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+async function runSummarize() {
+  const text = document.getElementById('sum-input').value.trim();
+  const length = document.getElementById('sum-length').value;
+  if (!text) { showToast('Paste an email to summarize', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    const json = await callAPI('/api/summarize', { text, length });
+    renderResult('sum-result', 'Email Summary', '📋', '#7C3AED', json.data.summary);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+async function runClassify() {
+  const text = document.getElementById('cls-input').value.trim();
+  if (!text) { showToast('Paste an email to classify', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    const json = await callAPI('/api/classify', { text, categories: ['Urgent','Follow-up','Newsletter','Spam','Support','Sales','Personal','Invoice'] });
+    const d = json.data;
+    renderResult('cls-result', 'Classification', '🏷️', '#D97706', `Category: ${d.category}\nConfidence: ${d.confidence}\nReason: ${d.reason}`);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+async function runRewrite() {
+  const text = document.getElementById('rew-input').value.trim();
+  const tone = document.getElementById('rew-tone').value;
+  if (!text) { showToast('Paste an email to rewrite', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    const json = await callAPI('/api/rewrite', { text, tone });
+    renderResult('rew-result', `Rewritten (${tone})`, '✏️', '#059669', json.data.rewritten);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+async function runExtract() {
+  const text = document.getElementById('ext-input').value.trim();
+  const fields = document.getElementById('ext-fields').value.split(',').map(f => f.trim());
+  if (!text) { showToast('Paste an email to extract from', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    const json = await callAPI('/api/extract', { text, fields });
+    renderResult('ext-result', 'Extracted Info', '🔍', '#2563EB', JSON.stringify(json.data.extracted, null, 2));
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+function handleUpload(input) {
+  if (input.files[0]) showToast('✅ File uploaded — automation pipeline triggered!', 'success');
+}
+
+function useExample(tab, text) {
+  document.getElementById('compose-input').value = text;
+}
+
+// ── AI Tools Actions ──────────────────────────────────────────────────────────
+async function runTool(tool) {
+  const configs = {
+    extract:   { inputId:'t-ext-input',  resultId:'ttab-extract-result',  label:'Extract',   icon:'🔍', accent:'#2563EB' },
+    summarize: { inputId:'t-sum-input',  resultId:'ttab-summarize-result', label:'Summarize', icon:'📝', accent:'#7C3AED' },
+    classify:  { inputId:'t-cls-input',  resultId:'ttab-classify-result',  label:'Classify',  icon:'🏷️', accent:'#D97706' },
+    rewrite:   { inputId:'t-rew-input',  resultId:'ttab-rewrite-result',   label:'Rewrite',   icon:'✏️', accent:'#059669' },
+    ask:       { inputId:'t-ask-input',  resultId:'ttab-ask-result',       label:'AI Reply',  icon:'💬', accent:'#DC2626' },
+  };
+  const c = configs[tool];
+  const text = document.getElementById(c.inputId).value.trim();
+  if (!text) { showToast('Please enter some text first', 'error'); return; }
+  const btn = event.currentTarget;
+  setLoading(btn, true);
+  try {
+    let body = {};
+    let result = '';
+    if (tool === 'extract') {
+      const fields = document.getElementById('t-ext-fields').value.split(',').map(f=>f.trim());
+      body = { text, fields };
+      const json = await callAPI('/api/extract', body);
+      result = JSON.stringify(json.data.extracted, null, 2);
+    } else if (tool === 'summarize') {
+      body = { text, length: document.getElementById('t-sum-length').value };
+      const json = await callAPI('/api/summarize', body);
+      result = json.data.summary;
+    } else if (tool === 'classify') {
+      const json = await callAPI('/api/classify', { text });
+      const d = json.data;
+      result = `Category: ${d.category}\nConfidence: ${d.confidence}\nReason: ${d.reason}`;
+    } else if (tool === 'rewrite') {
+      body = { text, tone: document.getElementById('t-rew-tone').value };
+      const json = await callAPI('/api/rewrite', body);
+      result = json.data.rewritten;
+    } else if (tool === 'ask') {
+      const json = await callAPI('/api/chat', { message: text });
+      result = json.data.reply;
+    }
+    renderResult(c.resultId, c.label, c.icon, c.accent, result);
+  } catch(e) { showToast('Error: ' + e.message, 'error'); } finally { setLoading(btn, false); }
+}
+
+function useTool(tool, text) {
+  const tabs = { extract: 0, summarize: 1, classify: 2, rewrite: 3, ask: 4 };
+  const btns = document.querySelectorAll('#page-tools .tab-btn');
+  const inputIds = { extract:'t-ext-input', summarize:'t-sum-input', classify:'t-cls-input', rewrite:'t-rew-input', ask:'t-ask-input' };
+  const colors = { extract:'#2563EB', summarize:'#7C3AED', classify:'#D97706', rewrite:'#059669', ask:'#DC2626' };
+  setToolTab(tool, btns[tabs[tool]], colors[tool]);
+  document.getElementById(inputIds[tool]).value = text;
+  btns[tabs[tool]].classList.add('active');
+}
+
+// ── Automations ───────────────────────────────────────────────────────────────
+let createFormOpen = false;
+
+function toggleCreateForm() {
+  createFormOpen = !createFormOpen;
+  const form = document.getElementById('create-form');
+  const btn  = document.getElementById('create-toggle-btn');
+  form.style.display = createFormOpen ? 'block' : 'none';
+  btn.textContent = createFormOpen ? '✕  Cancel' : '+ New Email Automation';
+  if (createFormOpen) { btn.classList.add('cancel'); } else { btn.classList.remove('cancel'); }
+}
+
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+  wfActiveState = el.classList.contains('on');
+}
+
+function createAutomation() {
+  const name = document.getElementById('wf-name').value.trim();
+  if (!name) { showToast('Enter a workflow name', 'error'); return; }
+  const rule = {
+    id: String(Date.now()),
+    name,
+    triggerType: document.getElementById('wf-trigger').value,
+    actionType:  document.getElementById('wf-action').value,
+    active: wfActiveState,
+    runCount: 0,
+    createdAt: new Date().toISOString()
+  };
+  automations.push(rule);
+  document.getElementById('wf-name').value = '';
+  toggleCreateForm();
+  renderAutomations();
+  updateStats();
+  showToast('⚡ Automation created!', 'success');
+}
+
+function renderAutomations() {
+  const list = document.getElementById('automations-list');
+  if (!automations.length) {
+    list.innerHTML = `<div class="empty-card"><div class="empty-icon">✉️</div><div class="empty-title">No automations yet</div><div class="empty-sub">Create your first email workflow above</div></div>`;
+    return;
+  }
+  list.innerHTML = automations.map(r => `
+    <div class="rule-card" id="rule-${r.id}">
+      <div class="rule-header">
+        <div class="rule-icon-box" style="${r.active ? 'background:#2563eb18' : 'background:var(--border)'}">⚡</div>
+        <div style="flex:1">
+          <div class="rule-name">${escHtml(r.name)}</div>
+          <div class="rule-meta">${r.triggerType} → ${r.actionType}</div>
+          <div class="rule-runs">▶ ${r.runCount} runs</div>
+        </div>
+        <button class="toggle ${r.active?'on':''}" onclick="toggleRule('${r.id}')">
+          <div class="toggle-thumb"></div>
+        </button>
+      </div>
+      <div class="rule-actions">
+        <button class="run-now-btn" onclick="runRule('${r.id}')">▶ Run Now</button>
+        <button class="delete-btn" onclick="deleteRule('${r.id}')">🗑 Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleRule(id) {
+  const rule = automations.find(r => r.id === id);
+  if (rule) { rule.active = !rule.active; renderAutomations(); updateStats(); }
+}
+
+async function runRule(id) {
+  const rule = automations.find(r => r.id === id);
+  if (!rule) return;
+  if (!rule.active) { showToast('Enable the automation first', 'error'); return; }
+  const btn = document.querySelector(`#rule-${id} .run-now-btn`);
+  const orig = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>'; btn.disabled = true;
+  try {
+    const json = await callAPI('/api/chat', { message: `Automation "${rule.name}" ran. Trigger: ${rule.triggerType}. Action: ${rule.actionType}. Describe briefly what happened in 1-2 sentences.` });
+    rule.runCount++;
+    totalRuns++;
+    const entry = { id: Date.now(), reference: `${rule.name} — ${rule.actionType}`, status: 'success', timestamp: new Date().toISOString() };
+    activity.unshift(entry);
+    if (activity.length > 5) activity = activity.slice(0, 5);
+    renderAutomations();
+    renderActivity();
+    updateStats();
+    showToast('✅ ' + (json.data?.reply?.slice(0, 80) || 'Automation ran successfully'), 'success');
+  } catch(e) { showToast('❌ ' + e.message, 'error'); } finally { btn.innerHTML = orig; btn.disabled = false; }
+}
+
+function deleteRule(id) {
+  if (!confirm('Delete this automation?')) return;
+  automations = automations.filter(r => r.id !== id);
+  renderAutomations();
+  updateStats();
+  showToast('Automation deleted', 'success');
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent  = automations.length;
+  document.getElementById('stat-active').textContent = automations.filter(r=>r.active).length;
+  document.getElementById('stat-runs').textContent   = totalRuns;
+}
+
+function renderActivity() {
+  const el = document.getElementById('activity-list');
+  if (!activity.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px;font-size:13px">No recent activity yet</div>';
+    return;
+  }
+  el.innerHTML = activity.map(t => `
+    <div class="activity-row">
+      <span style="font-size:14px">${t.status==='success'?'🟢':t.status==='error'?'🔴':'🟡'}</span>
+      <div>
+        <div class="activity-ref">${escHtml(t.reference)}</div>
+        <div class="activity-time">${new Date(t.timestamp).toLocaleTimeString()}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+function toggleDarkMode(el) {
+  el.classList.toggle('on');
+  settings.isDarkMode = el.classList.contains('on');
+  showSaved();
+}
+
+function toggleSetting(el, key) {
+  el.classList.toggle('on');
+  settings[key] = el.classList.contains('on');
+  showSaved();
+}
+
+function toggleLanguage() {
+  settings.language = settings.language === 'English' ? 'Swahili' : 'English';
+  document.getElementById('lang-pill').textContent = settings.language;
+  showSaved();
+}
+
+function restoreDefaults() {
+  if (!confirm('Reset all settings to default?')) return;
+  settings.isDarkMode    = true;
+  settings.notifications = true;
+  settings.autoSave      = true;
+  settings.language      = 'English';
+  document.getElementById('dark-mode-toggle').classList.add('on');
+  document.getElementById('notif-toggle').classList.add('on');
+  document.getElementById('autosave-toggle').classList.add('on');
+  document.getElementById('lang-pill').textContent = 'English';
+  showSaved();
+}
+
+function showSaved() {
+  const el = document.getElementById('saved-pill');
+  el.style.display = 'flex';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', 2000);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='success') {
+  const el  = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const txt  = document.getElementById('toast-msg');
+  icon.textContent = type === 'success' ? '✅' : '⚠️';
+  txt.textContent  = msg;
+  el.className = `toast ${type}`;
+  el.style.display = 'flex';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = 'none', 3500);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('auth-email').focus();
+</script>
+</body>
+</html>
